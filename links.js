@@ -11,7 +11,7 @@ window.B7P_LINKS = [
     note: "games and toys, free in your browser",
     items: [
       { name: "killshotcomedy.com", href: "https://killshotcomedy.com", desc: "A two-player card battle on the Niagara comedy circuit. Book comics, earn applause, win the room. Play the computer or a friend online." },
-      { name: "freetiertrainer.com", href: "https://freetiertrainer.com", desc: "Free AI models play a much harder Pokémon Red, live. Watch them think, then watch them lose." },
+      { name: "freetiertrainer.com", href: "https://freetiertrainer.com", desc: "Free AI models play a much harder Pokémon Red, live. Watch every move and the reasoning behind it." },
       { name: "stackhouse", href: "https://stackhouse.behind7proxies.com", desc: "Family card night: a shedding game where draw cards stack with no cap, plus Euchre. One screen or a private room." },
       { name: "ladderlab", href: "https://ladderlab.behind7proxies.com", desc: "Which die ends Snakes & Ladders fastest? Every die from D2 to D100, worked out exactly, with an AI play-through." },
       { name: "awesome-soundboard", href: "https://awesome-soundboard.behind7proxies.com", desc: "Make and share custom soundboards." },
@@ -42,7 +42,7 @@ window.B7P_LINKS = [
     note: "things built instead of sleeping",
     items: [
       { name: "github", href: "https://github.com/hackmods", desc: "@hackmods. Open-source odds and ends." },
-      { name: "snakes-ladders-dice", href: "https://github.com/hackmods/snakes-ladders-dice", desc: "The maths behind ladderlab, written up properly: proofs, data and figures." },
+      { name: "snakes-ladders-dice", href: "https://github.com/hackmods/snakes-ladders-dice", desc: "The math behind ladderlab, written up properly: proofs, data and figures." },
       { name: "ontarioschoolfinder.ca", href: "https://ontarioschoolfinder.ca", desc: "All 4,945 Ontario public schools, with a source for every number. Free, no ads." },
       { name: "unionops.org", href: "https://unionops.org", desc: "Practical tools for your union." }
     ]
