@@ -11,7 +11,12 @@
   const hopCountEl = $('#hop-count');
   const mapStateEl = $('#map-state');
   const skipButton = $('#skip');
-  const ROUTE = /^#(stuff|play|hop[1-7])$/;
+  const linksButton = $('#links');
+  const door = $('#door');
+  // Each folder in links.js gets an address: #play, #comedy, #comedy-tools, #code.
+  const slug = dir => dir.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+  const FOLDERS = (window.B7P_LINKS || []).map(f => slug(f.dir));
+  const isRoute = hash => hash === '#stuff' || /^#hop[1-7]$/.test(hash) || FOLDERS.includes(hash.slice(1));
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasHover = matchMedia('(hover: hover)').matches;
 
@@ -692,10 +697,21 @@
     run.stopGame = null;
     stage.innerHTML = html;
     stage.scrollTop = 0;
+    // The links window is the other door on the start screen; wide screens put it under the map (see .crt.is-intro).
+    const isIntro = html.includes('class="screen intro"');
+    door.hidden = !isIntro;
+    document.querySelector('.crt').classList.toggle('is-intro', isIntro);
     // The directory is long: on wide screens it takes the full width under the map (see .crt.is-hub).
     document.querySelector('.crt').classList.toggle('is-hub', html.includes('class="screen hub"'));
   }
   const focusFirst = sel => $(sel, stage)?.focus({ preventScroll: true });
+  // On a fresh load (#play, #hop3) the screen is still booting in, and anything measured then lands wrong.
+  // Run fn once that animation is over, or right away if nothing is animating.
+  function afterBoot(fn) {
+    const booting = (document.querySelector('.crt').getAnimations?.() || []).filter(anim => anim.playState === 'running' && anim.animationName);
+    if (booting.length) Promise.all(booting.map(anim => anim.finished)).catch(() => {}).then(fn);
+    else fn();
+  }
 
   function showIntro() {
     stopClock();
@@ -704,9 +720,10 @@
     clockEl.textContent = '00:00';
     mapStateEl.textContent = 'STANDING BY';
     skipButton.hidden = false;
+    linksButton.hidden = false;
     paintBoard(0, -1);
     // Back at the start: drop a #stuff / #play / #hopN from the address so the next one fires again.
-    if (ROUTE.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (isRoute(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     logEl.innerHTML = '';
     log('> whois ryan');
     log('ERROR: subject has replied to your comment.', 'warn');
@@ -720,14 +737,10 @@
         <p class="shall">SHALL WE PLAY A GAME?<span class="cursor" aria-hidden="true"></span></p>
         <div class="actions">
           <button type="button" class="btn btn--go btn--big" id="start">START TRACE</button>
-          <button type="button" class="btn" id="believe">I BELIEVE HIM. SHOW ME HIS STUFF.</button>
         </div>
         <p class="dim small">Seven proxies. About two minutes. Works with one thumb, until proxy 7.${best ? ` Your best: ${clockText(best)}.` : ''}</p>
-        <p class="small">Just here for the games? <button type="button" class="linkish" id="games" aria-label="cd ~/play: skip to the games">cd ~/play</button></p>
       </section>`);
     $('#start', stage).addEventListener('click', () => startTrace(1));
-    $('#believe', stage).addEventListener('click', () => go('stuff'));
-    $('#games', stage).addEventListener('click', () => go('play'));
   }
 
   function startTrace(from = 1) {
@@ -796,9 +809,12 @@
     run.stopGame = hop.play(game, api) || null;
     if (!document.activeElement || document.activeElement === document.body) stage.focus({ preventScroll: true });
     // Line the board up with the top of the screen so it and the game are visible together.
-    const board = $('.map');
-    const top = window.innerWidth < 1000 ? Math.max(0, board.getBoundingClientRect().top + window.scrollY - 6) : 0;
-    window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    afterBoot(() => {
+      const board = $('.map');
+      const barHeight = $('.bar').getBoundingClientRect().height;
+      const top = window.innerWidth < 1000 ? Math.max(0, board.getBoundingClientRect().top + window.scrollY - barHeight - 6) : 0;
+      window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
   }
 
   function showFinale() {
@@ -833,6 +849,7 @@
   function showHub(traced, openDir = '') {
     stopClock();
     skipButton.hidden = true;
+    linksButton.hidden = true;
     if (!traced) {
       hopCountEl.textContent = '0';
       mapStateEl.textContent = 'TRACE SKIPPED';
@@ -844,7 +861,7 @@
     }
 
     const folders = (window.B7P_LINKS || []).map(folder => `
-      <div class="hub__dir" id="dir-${esc(folder.dir.replace(/[^a-z0-9]+/gi, '-').replace(/-$/, ''))}">
+      <div class="hub__dir" id="dir-${esc(slug(folder.dir))}">
         <h2>${esc(folder.dir)} <span>${esc(folder.note || '')}</span></h2>
         <ul>
           ${(folder.items || []).map(item => `
@@ -895,13 +912,12 @@
     });
     const target = openDir && $(`#dir-${openDir}`, stage);
     if (target) {
-      // On a fresh load (#play) the screen is still booting in; measure after that or the scroll lands wrong.
-      const booting = document.querySelector('.crt').getAnimations?.() || [];
-      Promise.all(booting.map(anim => anim.finished)).catch(() => {}).then(() => {
+      const land = () => {
         target.querySelector('a')?.focus({ preventScroll: true });
         const top = target.getBoundingClientRect().top;
         if (top < 0 || top > innerHeight * 0.6) target.scrollIntoView({ block: 'start' });
-      });
+      };
+      afterBoot(land);
     } else {
       stage.focus({ preventScroll: true });
       stage.scrollIntoView({ block: 'nearest' });
@@ -909,6 +925,34 @@
   }
 
   /* -------------------------------- go -------------------------------- */
+
+  {
+    const dirs = window.B7P_LINKS || [];
+    const total = dirs.reduce((n, f) => n + (f.items || []).length, 0);
+    door.innerHTML = `
+      <p class="or">or</p>
+      <section class="links-card" aria-labelledby="links-card-title">
+        <p class="links-card__bar"><span>/home/ryan</span><span>${total} links</span></p>
+        <h2 class="links-card__title" id="links-card-title">Ryan’s links</h2>
+        <p class="links-card__lede">I believe him. Skip the trace and go straight to his games, comedy and code.</p>
+        <ul class="links-card__dirs" aria-label="Jump to a folder">
+          ${dirs.map(f => `<li><a href="#${esc(slug(f.dir))}">${esc(f.dir)} <span>${(f.items || []).length}</span></a></li>`).join('')}
+        </ul>
+        <div class="links-card__peek" aria-hidden="true">${dirs.map(f => `
+          <p class="links-card__peek-dir">${esc(f.dir)}</p>${(f.items || []).map(i => `
+          <p><a href="${esc(i.href)}" target="_blank" rel="noopener" tabindex="-1">├ <b>${esc(i.name)}</b> ${esc(i.desc || '')}</a></p>`).join('')}`).join('')}
+        </div>
+        <a class="btn btn--big btn--links" id="open-links" href="#stuff">OPEN THE LINKS ▸</a>
+      </section>`;
+    // The preview fills whatever height the wide start screen leaves: fade it only when it is cut off,
+    // and drop it when there is room for less than a couple of lines.
+    const peek = $('.links-card__peek', door);
+    const fit = () => {
+      peek.classList.toggle('is-cut', peek.scrollHeight > peek.clientHeight + 1);
+      peek.classList.toggle('is-tiny', peek.clientHeight < 48);
+    };
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(peek);
+  }
 
   const soundButton = $('#sound');
   const paintSound = () => {
@@ -918,23 +962,24 @@
   soundButton.addEventListener('click', () => { Sound.toggle(); paintSound(); Sound.play('blip'); });
   paintSound();
 
-  skipButton.addEventListener('click', () => go('stuff'));
 
   // behind7proxies.com/#stuff goes straight to the links; #play goes straight to the games.
   // behind7proxies.com/#hop5 jumps to proxy 5, for people who hack URLs. It's that kind of site.
   // They work on load and on an open page (a pasted link, an edited address, the Back button).
   function route() {
     const jump = location.hash.match(/^#hop([1-7])$/);
+    const folder = location.hash.slice(1);
     if (location.hash === '#stuff') showHub(false);
-    else if (location.hash === '#play') showHub(false, 'play');
+    else if (FOLDERS.includes(folder)) showHub(false, folder);
     else if (jump) startTrace(Number(jump[1]));
     else showIntro();
   }
-  // The skip links put their hash in the address, so the directory can be shared and Back returns to the start.
-  function go(hash) {
-    if (location.hash === '#' + hash) route();
-    else location.hash = hash;
-  }
+  // Links to the directory are plain #links, so the address can be shared and Back returns to the start.
+  // A link to the hash already in the address fires no hashchange, so route it by hand.
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
+  });
   addEventListener('hashchange', route);
   route();
 })();
