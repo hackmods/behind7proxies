@@ -882,6 +882,7 @@
           ${traced ? '<button type="button" class="btn" id="brag">COPY MY BRAG</button>' : ''}
         </div>
         <p class="hub__copied dim small" aria-live="polite"></p>
+        <p class="dim small">Next time, skip the trace: <b>behind7proxies.com/projects</b> for all of it, <b>behind7proxies.com/play</b> for the games.</p>
       </section>`);
 
     $('#again', stage).addEventListener('click', () => { showIntro(); focusFirst('#start'); });

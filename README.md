@@ -15,6 +15,9 @@ columns on wide screens.
 Deep links: `#stuff` opens the directory, `#play` opens it at the games, and `#hop1` to `#hop7` jump to a proxy.
 They also work on an open page, and Back from the directory returns to the start.
 
+Short addresses (set in `nginx.conf`, so only on the server): `/play` and `/games` redirect to `/#play`;
+`/projects`, `/stuff` and `/links` redirect to `/#stuff`.
+
 ## Check and redraw
 
 `node tools/check/check.mjs` runs browser checks at six widths; `node tools/og/og.mjs` redraws the
