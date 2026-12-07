@@ -32,6 +32,7 @@
 
   <header class="bar">
     <a class="bar__name" href="./">behind7proxies.com</a>
+    <a class="bar__links" id="links" href="#stuff">RYAN’S LINKS ▸</a>
     <p class="bar__status">
       <span>HOP <b id="hop-count">0</b>/7</span>
       <span id="clock" aria-label="Trace time">00:00</span>
@@ -70,8 +71,11 @@
     </noscript>
   </main>
 
+  <!-- The other way in: filled from links.js by game.js, shown on the start screen only. -->
+  <aside class="door" id="door" hidden></aside>
+
   <footer class="foot">
-    <button type="button" class="linkish" id="skip">skip the trace, show me his stuff</button>
+    <a class="linkish" id="skip" href="#stuff">skip the trace: Ryan’s links ▸</a>
     <span aria-hidden="true">·</span>
     <span>No actual proxies were harmed. It’s a joke; nobody is really being traced.</span>
   </footer>

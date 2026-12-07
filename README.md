@@ -12,7 +12,11 @@ Plain static files, no build step: `index.html`, `styles.css`, `game.js` (the ga
 Edit `links.js`. Each folder is a heading and each item is one row. Folders lay out in two balanced
 columns on wide screens.
 
-Deep links: `#stuff` opens the directory, `#play` opens it at the games, and `#hop1` to `#hop7` jump to a proxy.
+Deep links: `#stuff` opens the directory, `#play` / `#comedy` / `#comedy-tools` / `#code` open it at that folder
+(every folder in links.js gets one), and `#hop1` to `#hop7` jump to a proxy.
+
+The start screen offers two doors: START TRACE, or the amber "Ryan’s links" window (under the map on wide
+screens, under the game on phones). The amber RYAN’S LINKS button in the top bar shows on every screen but the directory.
 They also work on an open page, and Back from the directory returns to the start.
 
 Short addresses (set in `nginx.conf`, so only on the server): `/play` and `/games` redirect to `/#play`;

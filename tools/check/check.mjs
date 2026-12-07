@@ -57,7 +57,33 @@ for (const width of WIDTHS) {
 
   const intro = await open(width, '');
   check(!(await intro.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), `${at} intro scrolls sideways`);
-  check(!!(await intro.$('#games')), `${at} intro has no cd ~/play button`);
+  // The way to the links has to be obvious: the header button and the links window are both on screen.
+  const entry = await intro.evaluate(() => {
+    const seen = el => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, width: r.width, height: r.height, hidden: el.hidden }; };
+    return {
+      header: seen(document.querySelector('#links')), open: seen(document.querySelector('#open-links')),
+      door: seen(document.querySelector('#door')), stage: seen(document.querySelector('.stage')),
+      folders: [...document.querySelectorAll('.links-card__dirs a')].map(a => a.getAttribute('href')), vh: innerHeight
+    };
+  });
+  check(entry.header && !entry.header.hidden && entry.header.top >= 0 && entry.header.bottom <= entry.vh, `${at} header LINKS button is not on screen`);
+  check(entry.open && entry.open.height >= 40, `${at} OPEN THE LINKS button is missing or small`);
+  check(entry.folders.length === links.length, `${at} links window does not list every folder`);
+  check(entry.door && !entry.door.hidden, `${at} links window is hidden on the start screen`);
+  if (width >= 1000) {
+    check(entry.open && entry.open.bottom <= entry.vh, `${at} OPEN THE LINKS is below the fold`);
+    // Two doors side by side: the links column and the game column end together.
+    check(Math.abs(entry.door.bottom - entry.stage.bottom) <= 40, `${at} start screen columns end ${Math.round(Math.abs(entry.door.bottom - entry.stage.bottom))}px apart`);
+  }
+  // Every folder button opens the directory at that folder.
+  for (const href of entry.folders) {
+    await intro.click(`.links-card__dirs a[href="${href}"]`);
+    await intro.waitForSelector('.hub', { timeout: 3000 }).catch(() => {});
+    const landed = await intro.evaluate(h => document.activeElement?.closest('.hub__dir')?.id === 'dir-' + h.slice(1), href);
+    check(landed, `${at} folder button ${href} does not focus that folder`);
+    await intro.goBack();
+    await intro.waitForSelector('.intro', { timeout: 3000 }).catch(() => {});
+  }
   // Hash links on an open page, and Back.
   await intro.evaluate(() => { location.hash = 'play'; });
   await intro.waitForSelector('.hub', { timeout: 3000 }).catch(() => {});
@@ -70,6 +96,7 @@ for (const width of WIDTHS) {
   const hub = await open(width, '#stuff');
   const m = await measureHub(hub);
   check(!m.overflow, `${at} directory scrolls sideways`);
+  check(await hub.evaluate(() => document.querySelector('#links').hidden && document.querySelector('#door').hidden), `${at} header button or links window still shows on the directory`);
   check(hrefs.every(h => m.hrefs.includes(h)) && m.hrefs.length === hrefs.length, `${at} directory links differ from links.js`);
   check(m.narrowestDesc >= 200, `${at} a description is squeezed to ${Math.round(m.narrowestDesc)}px`);
   if (m.columnBottoms.length > 1) {
@@ -114,6 +141,10 @@ if (process.env.SITE) {
 // The real ending: win proxy 7, open the directory.
 const traced = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 traced.on('pageerror', e => errors.push(`traced: ${e.message}`));
+await traced.goto(siteUrl('#hop3'));
+await traced.waitForSelector('.hop');
+check(await traced.evaluate(() => !document.querySelector('#links').hidden), 'header LINKS button is hidden during the trace');
+check(await traced.evaluate(() => document.querySelector('#door').hidden), 'links window shows during the trace');
 await finishTrace(traced);
 await traced.click('#open');
 await traced.waitForSelector('.hub');
