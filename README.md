@@ -1,43 +1,37 @@
-# behind7proxies
+# behind7proxies.com
 
-Developer portfolio for **Ryan Morris** ([@hackmods](https://github.com/hackmods)) — open-source projects, Axo Alley, and technical write-ups.
+"Good luck, I'm behind 7 proxies," put to the test: a two-minute game where you trace Ryan Morris
+through seven proxies. At the end (or after skipping) you get `Index of /home/ryan`, a directory of
+everything he's made.
 
-## Stack
+Plain static files, no build step: `index.html`, `styles.css`, `game.js` (the game and the directory),
+`map.js` (the world map), `links.js` (the directory's contents) and `assets/`.
 
-- Next.js (App Router)
-- React
-- Tailwind CSS
-- Lucide React
+## Change the links
 
-## Develop
+Edit `links.js`. Each folder is a heading and each item is one row. Folders lay out in two balanced
+columns on wide screens.
 
-```bash
-npm install
-npm run dev
+Deep links: `#stuff` opens the directory, `#play` opens it at the games, and `#hop1` to `#hop7` jump to a proxy.
+They also work on an open page, and Back from the directory returns to the start.
+
+## Check and redraw
+
+`node tools/check/check.mjs` runs browser checks at six widths; `node tools/og/og.mjs` redraws the
+link-preview picture from links.js. See [tools/README.md](tools/README.md).
+
+## Run locally
+
+```sh
+python -m http.server 4174 --bind 127.0.0.1
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+## Deploy
 
-## Scripts
+CapRover app `www` on the `captain-01` machine (https://captain.behind7proxies.com):
 
-- `npm run dev` — local development
-- `npm run build` — production build
-- `npm run start` — serve production build
-- `npm run lint` — ESLint
-
-## CapRover
-
-This repo is packaged for CapRover (`captain-definition` + multi-stage `Dockerfile` with Next.js `output: "standalone"`).
-
-1. Create an app in CapRover (e.g. `behind7proxies`).
-2. Set the container HTTP port to **3000**.
-3. Deploy (CLI or CapRover UI git/tarball).
-4. Attach custom domain `behind7proxies.com` and enable HTTPS.
-
-```bash
-# one-time: npm i -g caprover
-caprover login
-caprover deploy
+```sh
+./deploy.sh            # MACHINE=other-name ./deploy.sh to use another saved CapRover login
 ```
 
-CapRover’s dashboard stays on host `:3000`. Public traffic for the site goes through CapRover nginx on `:80`/`:443`.
+Then check https://behind7proxies.com/links.js matches your working copy.
