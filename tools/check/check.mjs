@@ -99,6 +99,18 @@ for (const width of WIDTHS) {
   await play.close();
 }
 
+// Short addresses (nginx.conf) need a real server, so they are checked only with SITE=.
+if (process.env.SITE) {
+  for (const [short, expectHash, selector] of [['play', '#play', '#dir-play'], ['games', '#play', '#dir-play'], ['projects', '#stuff', '.hub'], ['stuff', '#stuff', '.hub']]) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    await page.goto(siteUrl(short));
+    await page.waitForSelector(selector, { timeout: 5000 }).catch(() => {});
+    const url = new URL(page.url());
+    check(url.pathname === '/' && url.hash === expectHash && !!(await page.$(selector)), `/${short} does not open ${expectHash} (landed on ${page.url()})`);
+    await page.close();
+  }
+}
+
 // The real ending: win proxy 7, open the directory.
 const traced = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 traced.on('pageerror', e => errors.push(`traced: ${e.message}`));

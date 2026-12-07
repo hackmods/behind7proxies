@@ -22,6 +22,7 @@ Opens the site at 375, 768, 1024, 1280, 1920 and 2560 px wide and checks:
 - `#play` focuses the first game on screen; `#play` set on an open page works; Back returns to the intro
 - the real ending: wins proxy 7, opens the directory, TRACE AGAIN restores the intro
 - no console errors
+- with `SITE=` only (they need nginx): `/play`, `/games`, `/projects` and `/stuff` land on the right part of the directory
 
 Exits 1 on any failure. Run it after changing `links.js`, `styles.css` or `game.js`.
 
