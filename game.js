@@ -11,6 +11,7 @@
   const hopCountEl = $('#hop-count');
   const mapStateEl = $('#map-state');
   const skipButton = $('#skip');
+  const ROUTE = /^#(stuff|play|hop[1-7])$/;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasHover = matchMedia('(hover: hover)').matches;
 
@@ -704,6 +705,8 @@
     mapStateEl.textContent = 'STANDING BY';
     skipButton.hidden = false;
     paintBoard(0, -1);
+    // Back at the start: drop a #stuff / #play / #hopN from the address so the next one fires again.
+    if (ROUTE.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     logEl.innerHTML = '';
     log('> whois ryan');
     log('ERROR: subject has replied to your comment.', 'warn');
@@ -720,11 +723,11 @@
           <button type="button" class="btn" id="believe">I BELIEVE HIM. SHOW ME HIS STUFF.</button>
         </div>
         <p class="dim small">Seven proxies. About two minutes. Works with one thumb, until proxy 7.${best ? ` Your best: ${clockText(best)}.` : ''}</p>
-        <p class="small">Just here for the games? <button type="button" class="linkish" id="games">cd ~/play</button></p>
+        <p class="small">Just here for the games? <button type="button" class="linkish" id="games" aria-label="cd ~/play: skip to the games">cd ~/play</button></p>
       </section>`);
     $('#start', stage).addEventListener('click', () => startTrace(1));
-    $('#believe', stage).addEventListener('click', () => showHub(false));
-    $('#games', stage).addEventListener('click', () => showHub(false, 'play'));
+    $('#believe', stage).addEventListener('click', () => go('stuff'));
+    $('#games', stage).addEventListener('click', () => go('play'));
   }
 
   function startTrace(from = 1) {
@@ -848,6 +851,7 @@
             <li><a href="${esc(item.href)}" target="_blank" rel="noopener">
               <span class="hub__name">${esc(item.name)}</span>
               <span class="hub__desc">${esc(item.desc || '')}</span>
+              <span class="sr-only">(opens in a new tab)</span>
             </a></li>`).join('')}
         </ul>
       </div>`).join('');
@@ -913,13 +917,23 @@
   soundButton.addEventListener('click', () => { Sound.toggle(); paintSound(); Sound.play('blip'); });
   paintSound();
 
-  skipButton.addEventListener('click', () => showHub(false));
+  skipButton.addEventListener('click', () => go('stuff'));
 
   // behind7proxies.com/#stuff goes straight to the links; #play goes straight to the games.
   // behind7proxies.com/#hop5 jumps to proxy 5, for people who hack URLs. It's that kind of site.
-  const jump = location.hash.match(/^#hop([1-7])$/);
-  if (location.hash === '#stuff') showHub(false);
-  else if (location.hash === '#play') showHub(false, 'play');
-  else if (jump) startTrace(Number(jump[1]));
-  else showIntro();
+  // They work on load and on an open page (a pasted link, an edited address, the Back button).
+  function route() {
+    const jump = location.hash.match(/^#hop([1-7])$/);
+    if (location.hash === '#stuff') showHub(false);
+    else if (location.hash === '#play') showHub(false, 'play');
+    else if (jump) startTrace(Number(jump[1]));
+    else showIntro();
+  }
+  // The skip links put their hash in the address, so the directory can be shared and Back returns to the start.
+  function go(hash) {
+    if (location.hash === '#' + hash) route();
+    else location.hash = hash;
+  }
+  addEventListener('hashchange', route);
+  route();
 })();

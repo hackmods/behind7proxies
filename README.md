@@ -13,6 +13,12 @@ Edit `links.js`. Each folder is a heading and each item is one row. Folders lay 
 columns on wide screens.
 
 Deep links: `#stuff` opens the directory, `#play` opens it at the games, and `#hop1` to `#hop7` jump to a proxy.
+They also work on an open page, and Back from the directory returns to the start.
+
+## Check and redraw
+
+`node tools/check/check.mjs` runs browser checks at six widths; `node tools/og/og.mjs` redraws the
+link-preview picture from links.js. See [tools/README.md](tools/README.md).
 
 ## Run locally
 
