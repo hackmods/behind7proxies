@@ -691,6 +691,8 @@
     run.stopGame = null;
     stage.innerHTML = html;
     stage.scrollTop = 0;
+    // The directory is long: on wide screens it takes the full width under the map (see .crt.is-hub).
+    document.querySelector('.crt').classList.toggle('is-hub', html.includes('class="screen hub"'));
   }
   const focusFirst = sel => $(sel, stage)?.focus({ preventScroll: true });
 
@@ -718,9 +720,11 @@
           <button type="button" class="btn" id="believe">I BELIEVE HIM. SHOW ME HIS STUFF.</button>
         </div>
         <p class="dim small">Seven proxies. About two minutes. Works with one thumb, until proxy 7.${best ? ` Your best: ${clockText(best)}.` : ''}</p>
+        <p class="small">Just here for the games? <button type="button" class="linkish" id="games">cd ~/play</button></p>
       </section>`);
     $('#start', stage).addEventListener('click', () => startTrace(1));
     $('#believe', stage).addEventListener('click', () => showHub(false));
+    $('#games', stage).addEventListener('click', () => showHub(false, 'play'));
   }
 
   function startTrace(from = 1) {
@@ -823,7 +827,7 @@
     focusFirst('#open');
   }
 
-  function showHub(traced) {
+  function showHub(traced, openDir = '') {
     stopClock();
     skipButton.hidden = true;
     if (!traced) {
@@ -837,7 +841,7 @@
     }
 
     const folders = (window.B7P_LINKS || []).map(folder => `
-      <div class="hub__dir">
+      <div class="hub__dir" id="dir-${esc(folder.dir.replace(/[^a-z0-9]+/gi, '-').replace(/-$/, ''))}">
         <h2>${esc(folder.dir)} <span>${esc(folder.note || '')}</span></h2>
         <ul>
           ${(folder.items || []).map(item => `
@@ -847,6 +851,9 @@
             </a></li>`).join('')}
         </ul>
       </div>`).join('');
+
+    log('> ls /home/ryan');
+    log((window.B7P_LINKS || []).map(f => f.dir).concat('README.txt').join('  '), 'ok');
 
     const time = clockText(run.elapsed);
     const brag = run.skippedAhead
@@ -859,10 +866,12 @@
         <p class="hub__brag">${traced
           ? `You got through all seven in <b>${time}</b>. This is everything they were hiding.`
           : 'You skipped the trace. Fair. This is everything the seven proxies were hiding.'}</p>
+        <div class="hub__dirs">
         ${folders}
         <div class="hub__dir">
           <h2>README.txt</h2>
           <p class="hub__readme">“Good luck, I’m behind 7 proxies” has been the internet’s least convincing threat since about 2007. This domain is a small monument to it, and to every movie hacker who ever typed with both hands on someone else’s keyboard.</p>
+        </div>
         </div>
         <div class="actions">
           <button type="button" class="btn" id="again">${traced ? 'TRACE AGAIN' : 'FINE, I’LL TRACE HIM'}</button>
@@ -879,8 +888,19 @@
       if (navigator.clipboard) navigator.clipboard.writeText(brag).then(done, failed);
       else failed();
     });
-    stage.focus({ preventScroll: true });
-    stage.scrollIntoView({ block: 'nearest' });
+    const target = openDir && $(`#dir-${openDir}`, stage);
+    if (target) {
+      // On a fresh load (#play) the screen is still booting in; measure after that or the scroll lands wrong.
+      const booting = document.querySelector('.crt').getAnimations?.() || [];
+      Promise.all(booting.map(anim => anim.finished)).catch(() => {}).then(() => {
+        target.querySelector('a')?.focus({ preventScroll: true });
+        const top = target.getBoundingClientRect().top;
+        if (top < 0 || top > innerHeight * 0.6) target.scrollIntoView({ block: 'start' });
+      });
+    } else {
+      stage.focus({ preventScroll: true });
+      stage.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   /* -------------------------------- go -------------------------------- */
@@ -895,10 +915,11 @@
 
   skipButton.addEventListener('click', () => showHub(false));
 
-  // behind7proxies.com/#stuff goes straight to the links.
+  // behind7proxies.com/#stuff goes straight to the links; #play goes straight to the games.
   // behind7proxies.com/#hop5 jumps to proxy 5, for people who hack URLs. It's that kind of site.
   const jump = location.hash.match(/^#hop([1-7])$/);
   if (location.hash === '#stuff') showHub(false);
+  else if (location.hash === '#play') showHub(false, 'play');
   else if (jump) startTrace(Number(jump[1]));
   else showIntro();
 })();

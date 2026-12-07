@@ -283,6 +283,15 @@ b { font-weight: 400; color: var(--white); }
 .hub__dir a:hover, .hub__dir a:focus-visible { background: var(--green); text-shadow: none; }
 .hub__dir a:hover span, .hub__dir a:focus-visible span { color: var(--bg); }
 .hub__readme { margin-top: 4px; color: var(--dim); max-width: 34em; }
+/* Folders flow into two balanced columns when the hub is wide enough. Each folder stacks
+   name over description when it is too narrow for both side by side. */
+.hub__dirs { columns: 2 24em; column-gap: 28px; }
+.hub__dirs > .hub__dir { break-inside: avoid; container-type: inline-size; }
+.hub__dirs > .hub__dir:first-child { margin-top: .6em; }
+@container (max-width: 640px) {
+  .hub__dir a { grid-template-columns: 1fr; }
+  .hub__desc { font-size: 19px; }
+}
 
 .foot { font-size: 16px; color: var(--dim); text-align: center; }
 .foot .linkish { font-size: 18px; }
@@ -298,6 +307,13 @@ b { font-weight: 400; color: var(--white); }
   .map svg { max-height: none; }
   .log { grid-column: 1; grid-row: 3; height: auto; min-height: 6em; max-height: 14em; justify-content: flex-start; padding-block: 6px; }
   .stage { grid-column: 2; grid-row: 2 / 4; padding: 22px 24px 26px; }
+
+  /* The directory: map and log side by side on top, the hub full width below. */
+  .crt.is-hub { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .crt.is-hub .map { grid-column: 1; grid-row: 2; }
+  .crt.is-hub .map svg { max-height: 32vh; }
+  .crt.is-hub .log { grid-column: 2; grid-row: 2; max-height: none; justify-content: flex-end; }
+  .crt.is-hub .stage { grid-column: 1 / -1; grid-row: 3; }
 }
 
 @media (max-width: 560px) {

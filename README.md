@@ -1,0 +1,31 @@
+# behind7proxies.com
+
+"Good luck, I'm behind 7 proxies," put to the test: a two-minute game where you trace Ryan Morris
+through seven proxies. At the end (or after skipping) you get `Index of /home/ryan`, a directory of
+everything he's made.
+
+Plain static files, no build step: `index.html`, `styles.css`, `game.js` (the game and the directory),
+`map.js` (the world map), `links.js` (the directory's contents) and `assets/`.
+
+## Change the links
+
+Edit `links.js`. Each folder is a heading and each item is one row. Folders lay out in two balanced
+columns on wide screens.
+
+Deep links: `#stuff` opens the directory, `#play` opens it at the games, and `#hop1` to `#hop7` jump to a proxy.
+
+## Run locally
+
+```sh
+python -m http.server 4174 --bind 127.0.0.1
+```
+
+## Deploy
+
+CapRover app `www` on the `captain-01` machine (https://captain.behind7proxies.com):
+
+```sh
+./deploy.sh            # MACHINE=other-name ./deploy.sh to use another saved CapRover login
+```
+
+Then check https://behind7proxies.com/links.js matches your working copy.
