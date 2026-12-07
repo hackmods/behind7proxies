@@ -19,6 +19,9 @@ Opens the site at 375, 768, 1024, 1280, 1920 and 2560 px wide and checks:
 - the directory shows every link in `links.js`, and the `<noscript>` list carries them too
 - wide screens: the directory spans the full width under the map, its two columns end close together,
   and no empty column sits beside it
+- the start screen: the amber RYAN'S LINKS button is on screen (also mid-trace, on phones too), the links
+  window shows with a button per folder, each folder button lands on its folder, and on wide screens OPEN THE
+  LINKS is above the fold and the two columns end together
 - `#play` focuses the first game on screen; `#play` set on an open page works; Back returns to the intro
 - the real ending: wins proxy 7, opens the directory, TRACE AGAIN restores the intro
 - no console errors

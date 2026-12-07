@@ -138,6 +138,22 @@ if (process.env.SITE) {
   }
 }
 
+// Mid-trace on a phone the page scrolls to the puzzle: the sticky bar keeps RYAN'S LINKS on screen,
+// and the map still lines up just under the bar.
+for (const width of [320, 375]) {
+  const page = await browser.newPage({ viewport: { width, height: 700 }, reducedMotion: 'reduce' });
+  await page.goto(siteUrl('#hop2'));
+  await page.waitForSelector('.hop');
+  await page.waitForTimeout(200);
+  const m = await page.evaluate(() => {
+    const r = s => document.querySelector(s).getBoundingClientRect();
+    return { links: r('#links'), bar: r('.bar'), map: r('.map'), scrolled: scrollY, vh: innerHeight };
+  });
+  check(m.links.top >= 0 && m.links.bottom <= m.vh, `${width}px RYAN'S LINKS is off screen mid-trace`);
+  check(m.scrolled > 0 && m.map.top >= m.bar.bottom - 1, `${width}px mid-trace the map is hidden under the bar`);
+  await page.close();
+}
+
 // The real ending: win proxy 7, open the directory.
 const traced = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 traced.on('pageerror', e => errors.push(`traced: ${e.message}`));

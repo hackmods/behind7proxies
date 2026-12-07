@@ -59,7 +59,11 @@ b { font-weight: 400; color: var(--white); }
 .bar {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px;
   padding-bottom: 6px; border-bottom: 1px solid var(--faint); font-size: 20px;
+  /* Stays on screen while you play, so RYAN'S LINKS, the hop count and the clock are always in reach. */
+  position: sticky; top: 0; z-index: 5; padding-top: 6px; margin-top: -6px; background: rgba(4, 10, 6, .94);
 }
+/* Anything we scroll to lands below the sticky bar, not under it. */
+.stage, .hub__dir, .map { scroll-margin-top: 72px; }
 .bar__name { text-decoration: none; color: var(--white); letter-spacing: .04em; }
 .bar__status { display: flex; align-items: center; gap: 14px; color: var(--dim); white-space: nowrap; }
 .bar__btn {
@@ -178,6 +182,8 @@ b { font-weight: 400; color: var(--white); }
 /* A preview of the listing. Only on the wide start screen, where it fills whatever height is left. */
 .links-card__peek { display: none; }
 .links-card__peek p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 19px; color: rgba(255, 194, 74, .62); }
+.links-card__peek a { color: inherit; text-decoration: none; }
+.links-card__peek a:hover b { text-decoration: underline; text-underline-offset: .15em; color: var(--white); }
 .links-card__peek b { color: var(--amber); }
 .links-card__peek-dir { color: var(--amber) !important; }
 .links-card__peek-dir:not(:first-child) { margin-top: .35em; }

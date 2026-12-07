@@ -705,6 +705,13 @@
     document.querySelector('.crt').classList.toggle('is-hub', html.includes('class="screen hub"'));
   }
   const focusFirst = sel => $(sel, stage)?.focus({ preventScroll: true });
+  // On a fresh load (#play, #hop3) the screen is still booting in, and anything measured then lands wrong.
+  // Run fn once that animation is over, or right away if nothing is animating.
+  function afterBoot(fn) {
+    const booting = (document.querySelector('.crt').getAnimations?.() || []).filter(anim => anim.playState === 'running' && anim.animationName);
+    if (booting.length) Promise.all(booting.map(anim => anim.finished)).catch(() => {}).then(fn);
+    else fn();
+  }
 
   function showIntro() {
     stopClock();
@@ -802,9 +809,12 @@
     run.stopGame = hop.play(game, api) || null;
     if (!document.activeElement || document.activeElement === document.body) stage.focus({ preventScroll: true });
     // Line the board up with the top of the screen so it and the game are visible together.
-    const board = $('.map');
-    const top = window.innerWidth < 1000 ? Math.max(0, board.getBoundingClientRect().top + window.scrollY - 6) : 0;
-    window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    afterBoot(() => {
+      const board = $('.map');
+      const barHeight = $('.bar').getBoundingClientRect().height;
+      const top = window.innerWidth < 1000 ? Math.max(0, board.getBoundingClientRect().top + window.scrollY - barHeight - 6) : 0;
+      window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
   }
 
   function showFinale() {
@@ -902,15 +912,12 @@
     });
     const target = openDir && $(`#dir-${openDir}`, stage);
     if (target) {
-      // On a fresh load (#play) the screen is still booting in; measure after that or the scroll lands wrong.
       const land = () => {
         target.querySelector('a')?.focus({ preventScroll: true });
         const top = target.getBoundingClientRect().top;
         if (top < 0 || top > innerHeight * 0.6) target.scrollIntoView({ block: 'start' });
       };
-      const booting = (document.querySelector('.crt').getAnimations?.() || []).filter(anim => anim.playState === 'running' && anim.animationName);
-      if (booting.length) Promise.all(booting.map(anim => anim.finished)).catch(() => {}).then(land);
-      else land();
+      afterBoot(land);
     } else {
       stage.focus({ preventScroll: true });
       stage.scrollIntoView({ block: 'nearest' });
@@ -933,7 +940,7 @@
         </ul>
         <div class="links-card__peek" aria-hidden="true">${dirs.map(f => `
           <p class="links-card__peek-dir">${esc(f.dir)}</p>${(f.items || []).map(i => `
-          <p>├ <b>${esc(i.name)}</b> ${esc(i.desc || '')}</p>`).join('')}`).join('')}
+          <p><a href="${esc(i.href)}" target="_blank" rel="noopener" tabindex="-1">├ <b>${esc(i.name)}</b> ${esc(i.desc || '')}</a></p>`).join('')}`).join('')}
         </div>
         <a class="btn btn--big btn--links" id="open-links" href="#stuff">OPEN THE LINKS ▸</a>
       </section>`;
