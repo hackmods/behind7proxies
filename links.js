@@ -25,7 +25,8 @@ window.B7P_LINKS = [
       { name: "ryanmorris.ca", href: "https://ryanmorris.ca", desc: "Every set, numbered. Booking, clips, a desktop from 1993." },
       { name: "youtube", href: "https://www.youtube.com/@RyanMorrisComedy", desc: "@RyanMorrisComedy. Full sets and shorts." },
       { name: "instagram", href: "https://www.instagram.com/ryanmorriscomedy/", desc: "@ryanmorriscomedy. Where shows get announced." },
-      { name: "morrissecretshow.com", href: "https://morrissecretshow.com", desc: "A comedy show in a living room. You didn't hear it here." }
+      { name: "morrissecretshow.com", href: "https://morrissecretshow.com", desc: "A comedy show in a living room. You didn't hear it here." },
+      { name: "look into my site", href: "https://lookintomysite.behind7proxies.com", desc: "Learn hypnotherapy while it happens to you. The science is real. The comedian isn't a therapist." }
     ]
   },
   {
